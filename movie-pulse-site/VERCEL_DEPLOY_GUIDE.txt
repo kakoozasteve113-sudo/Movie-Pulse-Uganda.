@@ -1,0 +1,31 @@
+MOVIE PULSE UGANDA — FULL WEBSITE DEPLOYMENT (VERCEL + SUPABASE)
+
+This is the actual Next.js project, not a static mockup. It includes the site's pages, login/account flow, browse/movie pages, favorites, admin dashboard, Supabase integration, download/payment API routes, and video player components.
+
+IMPORTANT
+- Opening a project file directly in Chrome will NOT run this full website. It needs Next.js hosting and environment variables.
+- The site cannot be fully tested until your Supabase project is configured and the website is deployed.
+- Do not share your Supabase service-role key or Flutterwave secret key publicly. Add them only as private environment variables in Vercel.
+- DEMO_MODE=true simulates payments for testing; it does not charge real money. Turn it off only after payment/webhook setup and testing.
+
+DEPLOY FROM A PHONE
+1. Extract this ZIP.
+2. Upload the whole `movie-pulse-site` folder to a GitHub repository. Keep the folder's files at the repository root (package.json must be at root).
+3. Open Vercel and import that GitHub repository. Framework should be detected as Next.js. Build command: `npm run build`; output setting: leave default.
+4. In Vercel → Project → Settings → Environment Variables, add the values from `.env.example`:
+   NEXT_PUBLIC_SUPABASE_URL
+   NEXT_PUBLIC_SUPABASE_ANON_KEY
+   SUPABASE_SERVICE_ROLE_KEY (server-only secret)
+   NEXT_PUBLIC_SITE_URL (use your deployed Vercel URL first)
+   FLW_SECRET_KEY
+   FLW_SECRET_HASH
+   ADMIN_EMAILS
+   DEMO_MODE (set true while testing)
+5. Deploy. Open the Vercel website URL in Chrome.
+6. In Supabase → SQL Editor, run `supabase/schema.sql` on your project. For demo content/testing, also run `supabase/demo.sql` and keep DEMO_MODE=true.
+7. In Supabase Authentication → URL Configuration, set the Site URL to your Vercel URL and add the URL plus `/reset-password` to Redirect URLs.
+8. Sign up with the email listed in ADMIN_EMAILS, confirm it if required, then sign in. Admin tools should be available to that account.
+9. Upload a movie and a preview clip to the Supabase Storage buckets described by the SQL schema, then manage the film from `/admin`.
+10. For real payments, configure Flutterwave Uganda Mobile Money and its webhook URL as `https://YOUR-VERCEL-DOMAIN/api/flutterwave-webhook`. Test before switching from demo/test mode to live mode.
+
+If the Vercel build fails, copy the complete build error text and send it for diagnosis. The source ZIP is provided as-is; no live deployment or build has been performed from this environment.
