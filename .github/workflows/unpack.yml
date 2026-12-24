@@ -1,7 +1,8 @@
-name: Extract Website ZIP
+
+ name: Extract Website ZIP
 
 on:
-workflow_dispatch:
+workflow_dispatch
 
 permissions:
 contents: write
@@ -11,7 +12,8 @@ extract:
 runs-on: ubuntu-latest
 
 steps:
-  - uses: actions/checkout@v4
+  - name: Checkout repository
+    uses: actions/checkout@v4
 
   - name: Extract ZIP
     run: unzip -o movie-pulse-uganda-complete-master.zip -d extracted
@@ -24,7 +26,7 @@ steps:
   - name: Commit extracted files
     run: |
       git config user.name "github-actions[bot]"
-      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git config user.email "41898282+users.noreply.github.com"
       git add .
-      git commit -m "Extract Movie Pulse Uganda website" || echo "No changes to commit"
-      git push
+      git commit -m "Extract website files" || echo "No changes"
+      git push     
