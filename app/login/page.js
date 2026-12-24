@@ -13,13 +13,18 @@ export default function Login() {
     const n = new URLSearchParams(location.search).get('next')
     router.push(n && n.startsWith('/') && !n.startsWith('//') ? n : '/'); router.refresh()
   }
-  return (<form className="stack" onSubmit={submit}>
-    <h1>{mode === 'in' ? 'Log in' : 'Create account'}</h1>
+  return (<section className="auth-card">
+    <h1>Welcome to Movie Pulse Uganda</h1>
+    <div className="auth-tabs" role="tablist" aria-label="Account access">
+      <button type="button" role="tab" aria-selected={mode === 'in'} className={mode === 'in' ? 'active' : ''} onClick={() => {setMode('in');setMsg('')}}>Sign In</button>
+      <button type="button" role="tab" aria-selected={mode === 'up'} className={mode === 'up' ? 'active' : ''} onClick={() => {setMode('up');setMsg('')}}>Create Account</button>
+    </div>
+    <form className="stack" onSubmit={submit}>
     <input name="email" type="email" placeholder="Email address" required />
     <input name="password" type="password" placeholder="Password" minLength={6} required />
-    <button className="btn">{mode === 'in' ? 'Log in' : 'Sign up'}</button>
+    <button className="btn">{mode === 'in' ? 'Sign In' : 'Create Account'}</button>
     <p className="muted">{msg}</p>
     <a href="/forgot-password">Forgot password?</a>
     <a href="#" onClick={(e) => { e.preventDefault(); setMode(mode === 'in' ? 'up' : 'in') }}>
-      {mode === 'in' ? 'No account yet? Sign up' : 'Have an account? Log in'}</a></form>)
+      {mode === 'in' ? 'New to Movie Pulse? Create an account' : 'Already registered? Sign in'}</a></form></section>)
 }

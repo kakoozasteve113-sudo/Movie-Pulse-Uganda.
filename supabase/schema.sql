@@ -1,7 +1,8 @@
 create table movies (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null, title text not null, year int,
-  genre text not null check (genre in ('Action','Comedy','Drama','Horror')),
+  genre text not null check (genre in ('Action','Comedy','Drama','Horror','Romance','Thriller','Animation','Science Fiction','Adventure','Documentary')),
+  media_type text not null default 'movie' check (media_type in ('movie','series')),
   vj text, runtime int, summary text, cast_list text[] default '{}',
   poster_url text, preview_url text, featured boolean default false,
   created_at timestamptz default now());

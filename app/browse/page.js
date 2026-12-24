@@ -3,7 +3,7 @@ import MovieCard from '@/components/MovieCard'
 export const metadata = { title: 'Browse movies' }
 export default async function Browse({ searchParams }) {
   const q = String(searchParams.q || '').replace(/[,()%*\\]/g, ' ').trim()
-  const { genre = '', year = '', language = '', origin = '' } = searchParams
+  const { genre = '', year = '', language = '', origin = '', type = '', vj = '' } = searchParams
   const db = supabaseServer()
   let query = db.from('movies').select('*').order('created_at', { ascending: false })
   if (q) query = query.or(`title.ilike.%${q}%,cast_text.ilike.%${q}%`)
@@ -11,6 +11,8 @@ export default async function Browse({ searchParams }) {
   if (year) query = query.eq('year', +year)
   if (language) query = query.eq('language', language)
   if (origin) query = query.eq('origin', origin)
+  if (type) query = query.eq('media_type', type)
+  if (vj === 'translated') query = query.not('vj', 'is', null)
   const [{ data: movies }, { data: facets }, { data: rs }] = await Promise.all([query, db.from('movies').select('year,language'), db.from('movie_ratings').select('*')])
   const rmap = Object.fromEntries((rs || []).map((r) => [r.movie_id, r]))
   const years = [...new Set((facets || []).map((f) => f.year).filter(Boolean))].sort((a, b) => b - a)
@@ -18,7 +20,7 @@ export default async function Browse({ searchParams }) {
   const sel = (name, val, label, opts) => (<select name={name} defaultValue={val} aria-label={label}><option value="">{label}</option>{opts.map((o) => <option key={o}>{o}</option>)}</select>)
   return (<><form className="filters" action="/browse">
     <input name="q" defaultValue={q} placeholder="Title or actor" aria-label="Title or actor" />
-    {sel('genre', genre, 'All genres', ['Action', 'Comedy', 'Drama', 'Horror'])}
+    {sel('genre', genre, 'All genres', ['Action', 'Comedy', 'Drama', 'Horror', 'Romance', 'Thriller', 'Animation'])}
     {sel('year', year, 'Any year', years)}{sel('language', language, 'Any language', langs)}
     {sel('origin', origin, 'Ugandan and international', ['Ugandan', 'International'])}
     <button className="btn">Search</button></form>

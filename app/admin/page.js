@@ -18,7 +18,7 @@ async function saveMovie(f) {
   'use server'
   await guard()
   const admin = supabaseAdmin(), t = String(f.get('title')).trim(), id = String(f.get('id') || '')
-  const row = { title: t, year: +f.get('year') || null, genre: f.get('genre'), language: f.get('language') || 'English', origin: f.get('origin'),
+  const row = { title: t, media_type: f.get('media_type') === 'series' ? 'series' : 'movie', year: +f.get('year') || null, genre: f.get('genre'), language: f.get('language') || 'English', origin: f.get('origin'),
     vj: f.get('vj'), runtime: +f.get('runtime') || null, summary: f.get('summary'), cast_list: list(f.get('cast')),
     preview_url: f.get('preview_url') || null, trailer_url: f.get('trailer_url') || null, subtitle_url: f.get('subtitle_url') || null, featured: f.get('featured') === 'on' }
   const poster = f.get('poster'), url = String(f.get('poster_url') || '').trim()
@@ -90,7 +90,7 @@ export default async function Admin({ searchParams }) {
   } else if (tab === 'movies') {
     const { data: ms } = await admin.from('movies').select('*').order('created_at', { ascending: false })
     body = (<><Link className="btn" href="/admin?tab=add">Add a movie</Link>{searchParams.saved && <p style={{ color: 'var(--teal)' }}>Saved.</p>}
-      <div className="tbl">{(ms || []).map((m) => (<div key={m.id}><span><b>{m.title}</b> <span className="muted">{m.year}, {m.genre}, {m.origin}</span></span>
+      <div className="tbl">{(ms || []).map((m) => (<div key={m.id}><span><b>{m.title}</b> <span className="muted">{m.year}, {m.genre}, {m.media_type || 'movie'}, {m.origin}</span></span>
         <form action={deleteMovie}><Link className="btn" href={`/admin?tab=add&edit=${m.id}`}>Edit</Link>
           <label className="muted"><input type="checkbox" required style={{ width: 'auto' }} /> sure</label>
           <input type="hidden" name="id" value={m.id} /><button className="btn danger">Delete</button></form></div>))}</div></>)
@@ -101,7 +101,8 @@ export default async function Admin({ searchParams }) {
       <input type="hidden" name="id" defaultValue={ed?.id || ''} />
       <input name="title" defaultValue={ed?.title} placeholder="Title" required />
       <input name="year" type="number" defaultValue={ed?.year} placeholder="Release year" />
-      <select name="genre" defaultValue={ed?.genre}>{['Action', 'Comedy', 'Drama', 'Horror'].map((g) => <option key={g}>{g}</option>)}</select>
+      <label>Content type<select name="media_type" defaultValue={ed?.media_type || 'movie'}><option value="movie">Movie</option><option value="series">Series</option></select></label>
+      <label>Genre<select name="genre" defaultValue={ed?.genre || 'Action'}>{['Action','Comedy','Drama','Horror','Romance','Thriller','Animation','Science Fiction','Adventure','Documentary'].map((g) => <option key={g}>{g}</option>)}</select></label>
       <select name="origin" defaultValue={ed?.origin || 'Ugandan'}><option>Ugandan</option><option>International</option></select>
       <input name="language" defaultValue={ed?.language || 'English'} placeholder="Language" />
       <input name="vj" defaultValue={ed?.vj} placeholder="Vj name (optional)" /><input name="runtime" type="number" defaultValue={ed?.runtime} placeholder="Runtime in minutes" />

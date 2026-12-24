@@ -1,0 +1,51 @@
+MOVIE PULSE UGANDA — SUPABASE + GOOGLE SEARCH SETUP
+
+A. CONNECT YOUR EXISTING SUPABASE PROJECT
+1. Open Supabase Dashboard and select the same project already used by Movie Pulse Uganda.
+2. Open SQL Editor -> New query.
+3. Open supabase/connect_existing_project.sql from this ZIP, copy all its SQL, paste it into SQL Editor, and press Run.
+4. This upgrade preserves existing movie/user data. It creates/repairs the profiles and favorites setup, public catalogue read access, required movie columns, and storage buckets. Do not run supabase/schema.sql over an existing populated project; that file is intended for a fresh project.
+5. In Project Settings -> API, copy Project URL and the anon/public key. Add them to Vercel Environment Variables:
+   NEXT_PUBLIC_SUPABASE_URL
+   NEXT_PUBLIC_SUPABASE_ANON_KEY
+6. Add SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables too. This key is server-only: never put it in NEXT_PUBLIC_ variables, browser code, GitHub, screenshots, or messages.
+7. Set NEXT_PUBLIC_SITE_URL to https://movie-pulse-uganda-j85f.vercel.app (or your verified custom domain).
+8. In Supabase -> Authentication -> Providers -> Email, enable email signups. Keep email confirmation enabled. In Authentication -> URL Configuration, set Site URL to your deployed website and add these Redirect URLs:
+   https://movie-pulse-uganda-j85f.vercel.app/**
+   https://movie-pulse-uganda-j85f.vercel.app/reset-password
+   Add your own custom domain versions too, if applicable.
+
+B. HOW USERS SIGN UP AND SAVE FAVORITES
+- Users open /login and choose Create Account. They confirm their email if confirmation is enabled, then sign in.
+- On a movie page, tap Save to favorites. On the homepage, tap My List. Both now save to the Supabase favorites table for the signed-in account, rather than only saving on that phone.
+- The /favorites page displays the signed-in user's saved movies. Row-level security restricts each account to its own favorites.
+
+C. HOW TO ADD A MOVIE OR SERIES
+1. Sign up on the website using your email and confirm the account.
+2. Add that exact email to Vercel's ADMIN_EMAILS environment variable. Save and redeploy.
+3. Sign in again. The Admin link should appear. Open /admin -> Add movie.
+4. Enter title, year, content type, genre, origin, language, VJ, runtime, summary, cast, poster and preview details.
+5. For the poster, upload an image under 4 MB or enter a public poster URL.
+6. For the full movie, first upload the video file to Supabase Storage -> movies bucket (private). Copy its Storage object path, for example: films/my-film.mp4. Paste that path into the Full movie field in /admin. Do NOT paste a service-role key or make the movies bucket public.
+7. Save. The movie will appear in the public catalogue and its page will be included in the sitemap.
+
+Large video uploads: upload through Supabase Storage dashboard or a resumable/TUS uploader. Do not use a normal Next.js form upload for multi-GB video files. The website's admin form currently accepts the storage path for the full video; it does not upload multi-GB video bytes through the page.
+
+D. GOOGLE SEARCH
+- Google verification meta tag is configured in app/layout.js using the Search Console token already supplied for this site.
+- After deployment, open https://movie-pulse-uganda-j85f.vercel.app/robots.txt and confirm it points to /sitemap.xml.
+- Open https://movie-pulse-uganda-j85f.vercel.app/sitemap.xml and confirm it lists the home page, browse page, FAQ page and published movie URLs.
+- In Google Search Console, use URL-prefix property for the exact deployed domain, choose HTML tag verification if prompted, and verify. Then submit sitemap.xml.
+- Google may take days or longer to crawl/index pages. Sitemap submission does not guarantee indexing or ranking.
+
+E. DEPLOY
+1. Add/replace the project files in your existing GitHub repository.
+2. Confirm all Vercel environment variables above are set for Production (and Preview if needed).
+3. Commit to main and wait for Vercel deployment status Ready.
+4. Test sign-up, sign-in, save/remove favorites, /favorites, admin add movie, and a movie detail page.
+
+SECURITY
+- Never share SUPABASE_SERVICE_ROLE_KEY or Flutterwave secret keys.
+- Keep the movies storage bucket private.
+- Do not disable row-level security.
+- Only trusted administrators should be listed in ADMIN_EMAILS.

@@ -29,12 +29,3 @@ DEPLOY FROM A PHONE
 10. For real payments, configure Flutterwave Uganda Mobile Money and its webhook URL as `https://YOUR-VERCEL-DOMAIN/api/flutterwave-webhook`. Test before switching from demo/test mode to live mode.
 
 If the Vercel build fails, copy the complete build error text and send it for diagnosis. The source ZIP is provided as-is; no live deployment or build has been performed from this environment.
-
-UGANDA MOBILE MONEY (AIRTEL MONEY + MTN MOMO)
-- The subscription checkout already offers both MTN MoMo and Airtel Money.
-- Both are routed through Flutterwave's Uganda Mobile Money charge endpoint (currency UGX).
-- In Flutterwave Dashboard, complete account verification and enable Mobile Money under Settings → Business Preferences → Payment Methods.
-- Add FLW_SECRET_KEY and FLW_SECRET_HASH as private Vercel environment variables. Never put either secret in frontend code or GitHub.
-- Set the webhook URL to https://YOUR-VERCEL-DOMAIN/api/flutterwave-webhook and use the matching secret hash.
-- Keep DEMO_MODE=true while testing; it simulates subscription activation and does not charge money. Use Flutterwave test credentials for test payments. Only switch to live mode after verifying payment status/webhook behavior and account approval.
-- Provider availability depends on Flutterwave account activation and checkout configuration; the code's network selector alone does not activate the provider on the merchant account.
